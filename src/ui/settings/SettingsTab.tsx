@@ -63,6 +63,9 @@ export function SettingsTab(props: {
   const keyId = useStableId("shortcut");
   const recorder = useShortcutRecorder(keyId, updateShortcut);
   const code = usePairingCode();
+  // Hidden until asked for, so it stays out of screenshots and from people
+  // nearby. Leaving Settings hides it again.
+  const [codeShown, setCodeShown] = useState(false);
   const entryPoint = menuAvailable ? config.entryPoint : "topbar";
   const keys = recorder.recording ? "Press keys" : config.shortcut ? formatShortcut(config.shortcut) : "Off";
 
@@ -127,7 +130,7 @@ export function SettingsTab(props: {
           label="Keyboard shortcut"
           value={recorder.recording && !recorder.error ? "Press a key combination, or Esc to cancel" : undefined}
         >
-          <span className="syncify-settings-shortcut">
+          <span className="syncify-settings-control">
             {recorder.recording ? null : config.shortcut ? (
               <Button variant="subtle" onClick={() => updateShortcut(null)}>
                 Turn off
@@ -149,7 +152,19 @@ export function SettingsTab(props: {
         </SettingRow>
         {code ? (
           <SettingRow label="Code to confirm this Syncify is yours">
-            <span className="syncify-settings-code">{formatPairingCode(code)}</span>
+            <span className="syncify-settings-control">
+              <Button variant="subtle" aria-label={codeShown ? "Hide code" : "Show code"} onClick={() => setCodeShown(!codeShown)}>
+                {codeShown ? "Hide" : "Show"}
+              </Button>
+              {codeShown ? (
+                <span className="syncify-settings-code">{formatPairingCode(code)}</span>
+              ) : (
+                // The same width as the code, so the button stays put.
+                <span className="syncify-settings-code" aria-hidden="true">
+                  {formatPairingCode("\u2022".repeat(code.length))}
+                </span>
+              )}
+            </span>
           </SettingRow>
         ) : null}
       </SettingGroup>

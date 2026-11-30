@@ -63,11 +63,24 @@ describe("SettingsTab", () => {
     expect(onConfigChange).toHaveBeenCalledWith({ ...config, autoBackupEnabled: false });
   });
 
-  it("shows this Syncify's code, for That's me on another Syncify", async () => {
+  it("shows this Syncify's code only when asked, for That's me on another Syncify", async () => {
     vi.mocked(getInstallKey).mockResolvedValue({ privateKey: {} as CryptoKey, publicKey: "syncify-pairing-test-key" });
-    renderTab();
-    expect(await screen.findByText("K1C YES")).toBeTruthy();
+    const { unmount } = renderTab();
+    const show = await screen.findByRole("button", { name: "Show code" });
     expect(screen.getByText("Code to confirm this Syncify is yours")).toBeTruthy();
+    expect(screen.queryByText("K1C YES")).toBeNull();
+
+    fireEvent.click(show);
+    expect(screen.getByText("K1C YES")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Hide code" }));
+    expect(screen.queryByText("K1C YES")).toBeNull();
+
+    // Leaving Settings hides it again.
+    fireEvent.click(screen.getByRole("button", { name: "Show code" }));
+    unmount();
+    renderTab();
+    await screen.findByRole("button", { name: "Show code" });
+    expect(screen.queryByText("K1C YES")).toBeNull();
   });
 
   it("shows no code for a Syncify without a key", async () => {
