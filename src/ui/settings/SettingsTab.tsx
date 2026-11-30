@@ -151,7 +151,7 @@ export function SettingsTab(props: {
           </span>
         </SettingRow>
         {code ? (
-          <SettingRow label="Code to confirm this Syncify is yours">
+          <SettingRow label="Code for That's me">
             <span className="syncify-settings-control">
               <Button variant="subtle" aria-label={codeShown ? "Hide code" : "Show code"} onClick={() => setCodeShown(!codeShown)}>
                 {codeShown ? "Hide" : "Show"}
